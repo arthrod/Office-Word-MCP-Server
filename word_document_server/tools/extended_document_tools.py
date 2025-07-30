@@ -13,6 +13,7 @@ from docx import Document
 
 from word_document_server.utils.file_utils import check_file_writeable, ensure_docx_extension
 from word_document_server.utils.extended_document_utils import get_paragraph_text, find_text
+from security import safe_command
 
 
 async def get_paragraph_text_from_document(filename: str, paragraph_index: int) -> str:
@@ -146,7 +147,7 @@ async def convert_to_pdf(filename: str, output_filename: Optional[str] = None) -
                             filename
                         ]
                         
-                        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+                        result = safe_command.run(subprocess.run, cmd, capture_output=True, text=True, timeout=60)
                         
                         if result.returncode == 0:
                             # LibreOffice creates the PDF with the same basename

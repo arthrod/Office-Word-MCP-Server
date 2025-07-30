@@ -5,6 +5,7 @@ import subprocess
 import sys         
 import shutil     
 import platform
+from security import safe_command
 
 def check_prerequisites():
     """
@@ -23,8 +24,7 @@ def check_prerequisites():
     
     # Check if word-document-server is already installed via pip
     try:
-        result = subprocess.run(
-            [sys.executable, "-m", "pip", "show", "word-document-server"],
+        result = safe_command.run(subprocess.run, [sys.executable, "-m", "pip", "show", "word-document-server"],
             capture_output=True,
             text=True,
             check=False
@@ -128,7 +128,7 @@ def setup_venv():
         
         # Create virtual environment
         try:
-            subprocess.run([sys.executable, '-m', 'venv', venv_path], check=True)
+            safe_command.run(subprocess.run, [sys.executable, '-m', 'venv', venv_path], check=True)
             print("Virtual environment created successfully!")
         except subprocess.CalledProcessError as e:
             print(f"Error creating virtual environment: {e}")
@@ -146,14 +146,14 @@ def setup_venv():
     print("\nInstalling requirements...")
     try:
         # Install FastMCP package (standalone library)
-        subprocess.run([pip_path, 'install', 'fastmcp'], check=True)
+        safe_command.run(subprocess.run, [pip_path, 'install', 'fastmcp'], check=True)
         # Install python-docx package
-        subprocess.run([pip_path, 'install', 'python-docx'], check=True)
+        safe_command.run(subprocess.run, [pip_path, 'install', 'python-docx'], check=True)
         
         # Also install dependencies from requirements.txt if it exists
         requirements_path = os.path.join(base_path, 'requirements.txt')
         if os.path.exists(requirements_path):
-            subprocess.run([pip_path, 'install', '-r', requirements_path], check=True)
+            safe_command.run(subprocess.run, [pip_path, 'install', '-r', requirements_path], check=True)
         
         print("Requirements installed successfully!")
     except subprocess.CalledProcessError as e:
@@ -334,7 +334,7 @@ def install_from_pypi():
     """
     print("\nInstalling word-document-server from PyPI...")
     try:
-        subprocess.run([sys.executable, "-m", "pip", "install", "word-mcp-server"], check=True)
+        safe_command.run(subprocess.run, [sys.executable, "-m", "pip", "install", "word-mcp-server"], check=True)
         print("word-mcp-server successfully installed from PyPI!")
         return True
     except subprocess.CalledProcessError:
